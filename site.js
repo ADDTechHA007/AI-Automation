@@ -97,7 +97,7 @@ if (form) {
     const service = fields.namedItem('service').selectedOptions[0].textContent;
     const option = fields.namedItem('option').selectedOptions[0].textContent;
     const draft = [
-      'AI Growth Studio — Project inquiry',
+      'VZORA — Project inquiry',
       '',
       'Name: ' + fields.namedItem('name').value,
       'Work email: ' + fields.namedItem('email').value,
@@ -202,5 +202,24 @@ document.querySelectorAll('[data-campaign-flip]').forEach(card => {
     } else if (event.key === 'Escape') {
       setFlipped(false);
     }
+  });
+});
+
+// Static examples only: no requests or customer information are sent.
+document.querySelectorAll('[data-chatbot-preview]').forEach(preview => {
+  const choices = preview.querySelectorAll('[data-chatbot-scenario]');
+  const conversations = preview.querySelectorAll('[data-chatbot-conversation]');
+  function selectScenario(choice) {
+    choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
+    conversations.forEach(conversation => {
+      conversation.hidden = conversation.dataset.chatbotConversation !== choice.dataset.chatbotScenario;
+    });
+  }
+  choices.forEach(choice => {
+    choice.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') selectScenario(choice);
+    });
+    choice.addEventListener('focus', () => selectScenario(choice));
+    choice.addEventListener('click', () => selectScenario(choice));
   });
 });
