@@ -13,6 +13,39 @@ navigation.addEventListener('click', event => {
   if (event.target.closest('a')) setMenu(false);
 });
 
+document.querySelectorAll('[data-services-nav]').forEach(group => {
+  const toggle = group.querySelector('.services-toggle');
+  const dropdown = group.querySelector('.services-dropdown');
+  function openServices(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    dropdown.hidden = !open;
+  }
+  toggle.addEventListener('click', () => openServices(toggle.getAttribute('aria-expanded') !== 'true'));
+  group.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && matchMedia('(min-width: 801px)').matches) openServices(true);
+  });
+  group.addEventListener('pointerleave', () => {
+    if (!group.contains(document.activeElement)) openServices(false);
+  });
+  group.addEventListener('focusout', event => {
+    if (!group.contains(event.relatedTarget)) openServices(false);
+  });
+  group.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      openServices(false);
+      toggle.focus();
+    }
+    if (event.key === 'ArrowDown' && event.target === toggle) {
+      event.preventDefault();
+      openServices(true);
+      dropdown.querySelector('a').focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!group.contains(event.target)) openServices(false);
+  });
+});
+
 const serviceChoices = document.querySelectorAll('[data-panel]');
 const servicePanels = document.querySelectorAll('[data-service-panel]');
 const panelContainer = document.querySelector('.service-panels');
@@ -85,6 +118,7 @@ document.querySelectorAll('[data-assistant-showcase]').forEach(showcase => {
   const choices = showcase.querySelectorAll('[data-assistant-select]');
   const shots = showcase.querySelectorAll('[data-assistant-shot]');
   const caption = showcase.querySelector('[data-assistant-caption]');
+  const title = showcase.querySelector('[data-assistant-title]');
   const lightbox = showcase.querySelector('dialog');
   const enlargedImage = lightbox.querySelector('img');
   const captions = {
@@ -104,7 +138,12 @@ document.querySelectorAll('[data-assistant-showcase]').forEach(showcase => {
       shot.setAttribute('aria-hidden', String(!active));
       shot.tabIndex = active ? 0 : -1;
     });
-    caption.textContent = captions[selected];
+    if (title) {
+      title.textContent = selected === 'insights' ? 'Know who’s behind the inquiry.' : 'Turn inquiries into replies your team can review.';
+      caption.textContent = selected === 'insights' ? 'Customer history, orders and payment context — right beside the inquiry.' : 'Relevant templates and AI-assisted drafts. Your team reviews before sending.';
+    } else {
+      caption.textContent = captions[selected];
+    }
   }
 
   choices.forEach(choice => {
@@ -126,27 +165,42 @@ document.querySelectorAll('[data-assistant-showcase]').forEach(showcase => {
 });
 
 document.querySelectorAll('[data-campaign-flip]').forEach(card => {
-  const toggle = card.querySelector('[data-campaign-toggle]');
-  const label = toggle.querySelector('[data-flip-label]');
   const front = card.querySelector('[data-campaign-front]');
   const back = card.querySelector('[data-campaign-back]');
-  const originalLabel = label.textContent;
-  const originalAccessibleLabel = toggle.getAttribute('aria-label');
+  let pointerType = 'mouse';
 
   function setFlipped(flipped) {
     card.classList.toggle('is-flipped', flipped);
-    toggle.setAttribute('aria-expanded', String(flipped));
-    toggle.setAttribute('aria-label', flipped ? 'Back to ' + front.querySelector('.campaign-preview-label').textContent.toLowerCase() : originalAccessibleLabel);
     front.setAttribute('aria-hidden', String(flipped));
     front.inert = flipped;
     back.setAttribute('aria-hidden', String(!flipped));
     back.inert = !flipped;
-    label.textContent = flipped ? 'Back to campaign' : originalLabel;
-    toggle.querySelector('.flip-icon').textContent = flipped ? '↶' : '↗';
   }
 
-  toggle.addEventListener('click', () => setFlipped(!card.classList.contains('is-flipped')));
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') setFlipped(true);
+  });
+  card.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') setFlipped(false);
+  });
+  card.addEventListener('pointerdown', event => {
+    pointerType = event.pointerType;
+  });
+  card.addEventListener('focus', () => {
+    if (card.matches(':focus-visible')) setFlipped(true);
+  });
+  card.addEventListener('blur', () => setFlipped(false));
+  card.addEventListener('click', event => {
+    if (pointerType !== 'mouse' || event.detail === 0) {
+      setFlipped(!card.classList.contains('is-flipped'));
+    }
+  });
   card.addEventListener('keydown', event => {
-    if (event.key === 'Escape') setFlipped(false);
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setFlipped(!card.classList.contains('is-flipped'));
+    } else if (event.key === 'Escape') {
+      setFlipped(false);
+    }
   });
 });
