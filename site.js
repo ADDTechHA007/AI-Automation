@@ -72,8 +72,9 @@ serviceChoices.forEach(button => {
 });
 
 if (form) {
-  const download = result.querySelector('a');
-  let draftUrl;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const idleButton = submitButton.innerHTML;
+  let sending = false;
   const requestedService = new URLSearchParams(window.location.search).get('service');
   const serviceField = form.elements.namedItem('service');
   if (Array.from(serviceField.options).some(option => option.value === requestedService)) {
@@ -85,32 +86,51 @@ if (form) {
       const { service, option } = link.dataset;
       if (service) form.elements.namedItem('service').value = service;
       if (option) form.elements.namedItem('option').value = option;
-      result.hidden = true;
+      if (!sending) result.hidden = true;
     });
   });
 
-  form.addEventListener('input', () => { result.hidden = true; });
-
-  form.addEventListener('submit', event => {
+  form.addEventListener('input', () => { if (!sending) result.hidden = true; });
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    const fields = form.elements;
-    const service = fields.namedItem('service').selectedOptions[0].textContent;
-    const option = fields.namedItem('option').selectedOptions[0].textContent;
-    const draft = [
-      'VZORA — Project inquiry',
-      '',
-      'Name: ' + fields.namedItem('name').value,
-      'Work email: ' + fields.namedItem('email').value,
-      'Service: ' + service,
-      'Project type: ' + option,
-      '',
-      fields.namedItem('message').value
-    ].join('\n');
-
-    if (draftUrl) URL.revokeObjectURL(draftUrl);
-    draftUrl = URL.createObjectURL(new Blob([draft], { type: 'text/plain;charset=utf-8' }));
-    download.href = draftUrl;
+    if (sending || !form.reportValidity()) return;
+    const payload = {};
+    ['name', 'email', 'service', 'option', 'message', 'website'].forEach(key => {
+      payload[key] = form.elements.namedItem(key).value;
+    });
+    sending = true;
+    submitButton.disabled = true;
+    submitButton.textContent = 'Sending…';
+    form.setAttribute('aria-busy', 'true');
     result.hidden = false;
+    result.dataset.state = 'pending';
+    result.textContent = 'Sending your inquiry…';
+    try {
+      const response = await fetch('/api/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      let reply;
+      try { reply = await response.json(); } catch { reply = null; }
+      if (!response.ok || reply?.ok !== true) {
+        result.dataset.state = 'error';
+        result.textContent = reply?.message || 'We could not send your inquiry. Your details are still here. Please email info@vzora.com or try again.';
+        return;
+      }
+      result.dataset.state = 'success';
+      result.textContent = 'Thank you. Your inquiry has been sent to our team.' + (reply.reference ? ' Reference: ' + reply.reference + '.' : '');
+      form.reset();
+    } catch {
+      result.dataset.state = 'error';
+      result.textContent = 'We could not confirm delivery. Your details are still here. Please email info@vzora.com if you need help.';
+    } finally {
+      sending = false;
+      submitButton.disabled = false;
+      submitButton.innerHTML = idleButton;
+      form.removeAttribute('aria-busy');
+    }
   });
 }
 

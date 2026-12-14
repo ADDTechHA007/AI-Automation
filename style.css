@@ -470,7 +470,11 @@ form textarea { resize: vertical; }
 form :focus-visible { outline-color: var(--primary); }
 .form-note { color: var(--muted); font-size: 11px; }
 #inquiry-result { background: #f7e5dc; border-radius: 5px; padding: 9px; font-size: 13px; }
-#inquiry-result a { text-decoration: underline; font-weight: 700; }
+#inquiry-result a, .form-note a { text-decoration: underline; font-weight: 700; }
+#inquiry-result[data-state="success"] { background: #e8f4ec; color: #195c35; }
+#inquiry-result[data-state="error"] { background: #fff0ec; color: #8a2714; }
+#inquiry-form button:disabled { opacity: .65; cursor: wait; }
+#inquiry-form .inquiry-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 footer { background: #fff; }
 .footer-grid { display: flex; align-items: center; justify-content: space-between; gap: 25px; flex-wrap: wrap; padding-block: 32px; }
 .footer-grid nav { flex-wrap: wrap; }

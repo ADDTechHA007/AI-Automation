@@ -16,6 +16,6 @@ python -m http.server 8765
 
 Then visit `http://localhost:8765/`.
 
-The site uses plain HTML, CSS and JavaScript. Google Fonts loads when an internet connection is available; local fallback fonts are included in the CSS. The inquiry form currently prepares a downloadable draft on the visitor's device and does not send an email. Connect an authorized email or CRM endpoint before enabling live inquiry submission.
+The site uses plain HTML, CSS and JavaScript. Google Fonts loads when an internet connection is available; local fallback fonts are included in the CSS. The inquiry form sends to info@vzora.com through a same-origin Python/SMTP service on the production server. Plain static previews cannot deliver inquiries. See [Contact form setup](deploy/CONTACT.md) for installation, private SMTP settings and inbox verification. SMTP credentials are never stored in the repository or browser code. Deploy only public site files; do not publish the entire repository with git archive.
 
 Branding uses the original supplied VZORA logo. The navy and orange variant is used on white backgrounds; the light variant is retained in assets/brand.

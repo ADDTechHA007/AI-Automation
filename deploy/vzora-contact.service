@@ -1,0 +1,25 @@
+[Unit]
+Description=VZORA inquiry email service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vzora-contact
+Group=vzora-contact
+EnvironmentFile=/etc/vzora/contact.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/vzora-contact/contact_server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+MemoryMax=128M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target
